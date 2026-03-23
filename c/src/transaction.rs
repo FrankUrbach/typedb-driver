@@ -93,8 +93,12 @@ pub extern "C" fn transaction_close(txn: *mut Transaction) -> *mut VoidPromise {
 }
 
 /// Commits the changes made via this transaction to the TypeDB database.
-/// Whether or not the transaction is commited successfully, the transaction is closed after
-/// the commit call and the native rust object is freed.
+/// Whether or not the commit succeeds, the <code>txn</code> pointer is consumed immediately
+/// when this function is called — before the returned promise is resolved.
+/// The caller must treat <code>txn</code> as invalid as soon as this function returns,
+/// regardless of whether the promise resolves with success or an error.
+/// In particular, the caller must NOT call \ref transaction_drop_sync,
+/// \ref transaction_is_open, or \ref transaction_rollback on the same pointer afterwards.
 #[no_mangle]
 pub extern "C" fn transaction_commit(txn: *mut Transaction) -> *mut VoidPromise {
     release(VoidPromise(Box::new(take_ownership(txn).commit())))

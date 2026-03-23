@@ -89,12 +89,18 @@ pub extern "C" fn query_answer_is_concept_document_stream(query_answer: *const Q
 }
 
 /// Produces an <code>Iterator</code> over all <code>ConceptRow</code>s in this <code>QueryAnswer</code>.
+/// The <code>query_answer</code> pointer is consumed by this call (ownership is transferred).
+/// The caller must not use <code>query_answer</code> again after calling this function —
+/// in particular, \ref query_answer_drop must NOT be called on it.
 #[no_mangle]
 pub extern "C" fn query_answer_into_rows(query_answer: *mut QueryAnswer) -> *mut ConceptRowIterator {
     release(ConceptRowIterator(CIterator(take_ownership(query_answer).into_rows())))
 }
 
 /// Produces an <code>Iterator</code> over all JSON <code>ConceptDocument</code>s in this <code>QueryAnswer</code>.
+/// The <code>query_answer</code> pointer is consumed by this call (ownership is transferred).
+/// The caller must not use <code>query_answer</code> again after calling this function —
+/// in particular, \ref query_answer_drop must NOT be called on it.
 #[no_mangle]
 pub extern "C" fn query_answer_into_documents(query_answer: *mut QueryAnswer) -> *mut StringIterator {
     release(StringIterator(CIterator(box_stream(

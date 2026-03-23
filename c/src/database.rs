@@ -40,6 +40,10 @@ pub extern "C" fn database_get_name(database: *const Database) -> *mut c_char {
 }
 
 /// Deletes this database.
+/// The <code>database</code> pointer's underlying Arc reference is consumed unconditionally
+/// by this call (via <code>take_arc</code>), whether the server-side delete succeeds or fails.
+/// The caller must treat <code>database</code> as invalid as soon as this function returns.
+/// In particular, \ref database_close must NOT be called on the same pointer afterwards.
 #[no_mangle]
 pub extern "C" fn database_delete(database: *const Database) {
     unwrap_void(take_arc(database).delete());
